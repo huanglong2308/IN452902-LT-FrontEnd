@@ -1,0 +1,47 @@
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-hskapp}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-hsksecret2026}
+      POSTGRES_DB: ${POSTGRES_DB:-hskmockhub}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-hskapp} -d ${POSTGRES_DB:-hskmockhub}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      Database__Provider: Postgres
+      ConnectionStrings__DefaultConnection: Host=db;Port=5432;Database=${POSTGRES_DB:-hskmockhub};Username=${POSTGRES_USER:-hskapp};Password=${POSTGRES_PASSWORD:-hsksecret2026}
+      Redis__ConnectionString: redis:6379
+      Jwt__SecretKey: ${JWT_SECRET_KEY:-HskMockHub-Dev-Only-Super-Secret-Key-Change-In-Production-2026!}
+      App__PublicBaseUrl: ${APP_PUBLIC_BASE_URL:-http://localhost:8080}
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+volumes:
+  pgdata:

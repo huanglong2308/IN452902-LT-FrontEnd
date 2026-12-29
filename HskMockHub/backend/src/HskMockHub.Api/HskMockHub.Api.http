@@ -1,0 +1,31 @@
+@HskMockHub.Api_HostAddress = http://localhost:8080
+
+### Health check
+GET {{HskMockHub.Api_HostAddress}}/healthz
+Accept: application/json
+
+### List HSK Levels (cached)
+GET {{HskMockHub.Api_HostAddress}}/api/hsk-levels
+Accept: application/json
+
+### Practice questions (without Pinyin)
+GET {{HskMockHub.Api_HostAddress}}/api/practice/questions?limit=5&includePinyin=false
+Accept: application/json
+
+### Login as demo Student
+POST {{HskMockHub.Api_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "student@hsk.local",
+  "password": "Student@123"
+}
+
+### Login as demo Teacher
+POST {{HskMockHub.Api_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "teacher@hsk.local",
+  "password": "Teacher@123"
+}

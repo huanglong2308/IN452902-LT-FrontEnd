@@ -1,0 +1,176 @@
+{
+  "info": {
+    "name": "HskMockHub API (IN4211 / IN4533 / IN4529)",
+    "_postman_id": "a6f7f5e1-4c28-4e64-9a91-hskmockhub2026",
+    "description": "Collection kiem thu API cho he thong thi thu va on luyen HSK truc tuyen HskMockHub.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "studentToken", "value": "" },
+    { "key": "teacherToken", "value": "" },
+    { "key": "attemptId", "value": "" },
+    { "key": "verificationToken", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Health & Public",
+      "item": [
+        {
+          "name": "GET Health Check",
+          "request": { "method": "GET", "url": "{{baseUrl}}/healthz" }
+        },
+        {
+          "name": "GET HSK Levels (Check X-Cache HIT/MISS)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/hsk-levels" }
+        },
+        {
+          "name": "GET Practice Questions (No Pinyin)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/practice/questions?limit=5&includePinyin=false" }
+        }
+      ]
+    },
+    {
+      "name": "2. Auth",
+      "item": [
+        {
+          "name": "POST Login Student",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.accessToken) pm.collectionVariables.set('studentToken', json.accessToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"student@hsk.local\",\n  \"password\": \"Student@123\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "POST Login Teacher",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.accessToken) pm.collectionVariables.set('teacherToken', json.accessToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"teacher@hsk.local\",\n  \"password\": \"Teacher@123\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Teacher - Question Bank & Exams",
+      "item": [
+        {
+          "name": "GET Questions (Paged)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{teacherToken}}" }],
+            "url": "{{baseUrl}}/api/questions?page=1&pageSize=10"
+          }
+        },
+        {
+          "name": "GET Exams (Paged)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{teacherToken}}" }],
+            "url": "{{baseUrl}}/api/exams?page=1&pageSize=10"
+          }
+        },
+        {
+          "name": "GET Exam Sessions",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{teacherToken}}" }],
+            "url": "{{baseUrl}}/api/exam-sessions"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Student - Mock Exam & QR Verification",
+      "item": [
+        {
+          "name": "POST Join Session HSK1-DEMO",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.attemptId) pm.collectionVariables.set('attemptId', json.attemptId);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{studentToken}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"accessCode\": \"HSK1-DEMO\"\n}" },
+            "url": "{{baseUrl}}/api/attempts/join"
+          }
+        },
+        {
+          "name": "POST Submit Attempt",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.verificationToken) pm.collectionVariables.set('verificationToken', json.verificationToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{studentToken}}" }],
+            "url": "{{baseUrl}}/api/attempts/{{attemptId}}/submit"
+          }
+        },
+        {
+          "name": "GET Result QR PNG",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{studentToken}}" }],
+            "url": "{{baseUrl}}/api/results/{{attemptId}}/qr"
+          }
+        },
+        {
+          "name": "GET Public Verify Result by Token",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/results/verify/{{verificationToken}}"
+          }
+        }
+      ]
+    }
+  ]
+}

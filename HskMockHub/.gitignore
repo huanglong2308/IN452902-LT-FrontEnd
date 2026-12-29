@@ -1,0 +1,52 @@
+# .NET
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+*.user
+*.suo
+*.cache
+.vs/
+.idea/
+TestResults/
+coverage/
+*.cobertura.xml
+
+# Node.js / Next.js
+node_modules/
+.next/
+out/
+dist/
+.vercel/
+.turbo/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.tsbuildinfo
+next-env.d.ts
+
+# Testing
+playwright-report/
+test-results/
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Databases / Local data
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+
+# Editors
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
